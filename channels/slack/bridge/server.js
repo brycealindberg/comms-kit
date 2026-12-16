@@ -24,6 +24,7 @@ const { WorkspacePoller } = require('./lib/poller');
 const { validateToken, refreshToken } = require('./lib/slack-client');
 const { inferExtension, isTranscribableFile, whisperTranscribe } = require('./lib/transcription');
 const { buildPostMessagePayload } = require('./lib/send-payload');
+const { contentDisposition } = require('./lib/content-disposition');
 const { evaluateTokenUpload, validateTokenForTeam } = require('./lib/team-guard');
 const { attemptRefresh: refreshWorkspaceToken, checkWorkspace } = require('./lib/token-refresh');
 const {
@@ -578,7 +579,7 @@ app.get('/files/:fileId', async (req, res) => {
     }
 
     res.set('Content-Type', file.mimetype || 'application/octet-stream');
-    res.set('Content-Disposition', `attachment; filename="${file.name}"`);
+    res.set('Content-Disposition', contentDisposition(String(file.name || fileId)));
     if (file.size) res.set('Content-Length', String(file.size));
 
     // Stream the response body to the client
