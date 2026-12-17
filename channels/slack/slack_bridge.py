@@ -255,6 +255,26 @@ def request_json(config: Config, path: str, params: dict[str, Any] | None = None
     return json.loads(payload.decode("utf-8"))
 
 
+DISPOSITION_EXT = re.compile(r"filename\*\s*=\s*([\w-]*)'[^']*'([^;\s]+)", re.I)
+DISPOSITION_PLAIN = re.compile(r'filename\s*=\s*(?:"([^"]*)"|([^;\s]+))', re.I)
+
+
+def disposition_name(header: str, file_id: str) -> str:
+    """The file name a Content-Disposition header gives (RFC 6266: `filename*=` first, then `filename=`), as a bare
+    name with no folder part; the Slack file id when the header has no usable name."""
+    ext = DISPOSITION_EXT.search(header)
+    if ext:
+        try:
+            name = urllib.parse.unquote(ext.group(2), encoding=ext.group(1) or "utf-8", errors="replace")
+        except LookupError:
+            name = urllib.parse.unquote(ext.group(2), errors="replace")
+    else:
+        plain = DISPOSITION_PLAIN.search(header)
+        name = (plain.group(1) or plain.group(2) or "") if plain else ""
+    name = Path(name.replace("\\", "/")).name
+    return name if name not in ("", ".", "..") else file_id
+
+
 def download_file(config: Config, file_id: str, workspace: str | None, out_dir: Path) -> None:
     params = {"workspace": workspace} if workspace else None
     url = f"{config.bridge_url}/files/{urllib.parse.quote(file_id)}"
@@ -264,12 +284,9 @@ def download_file(config: Config, file_id: str, workspace: str | None, out_dir: 
     req = urllib.request.Request(url, headers={"X-Api-Key": config.api_key})
     try:
         with urllib.request.urlopen(req, context=context, timeout=60) as response:
-            name = file_id
-            disposition = response.headers.get("Content-Disposition", "")
-            if "filename=" in disposition:
-                name = disposition.split("filename=", 1)[1].strip().strip('"') or file_id
+            name = disposition_name(response.headers.get("Content-Disposition", ""), file_id)
             out_dir.mkdir(parents=True, exist_ok=True)
-            target = out_dir / Path(name).name
+            target = out_dir / name
             target.write_bytes(response.read())
             print(target)
     except urllib.error.HTTPError as err:
