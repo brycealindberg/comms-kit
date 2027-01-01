@@ -130,8 +130,9 @@ def main():
          code == 0 and ev in found and f"edited twice {stamp}" in found and "(edited)" in found, found)
 
     # 7. refusals that must write nothing
-    phone = next((e for e in timeline(60) if e.get("type") == "m.room.message"
-                  and e.get("sender", "").startswith("@whatsapp_lid-1000000000001")), None)
+    owner_prefix = f"@whatsapp_lid-{W.OWNER_PHONE_LID}:" if W.OWNER_PHONE_LID else ""
+    phone = next((e for e in timeline(60) if owner_prefix and e.get("type") == "m.room.message"
+                  and e.get("sender", "").startswith(owner_prefix)), None)
     if phone:
         n = len(timeline(60))
         code, out = cli("edit", room, phone["event_id"], f"nope {stamp}", "--since", since(), "--yes")

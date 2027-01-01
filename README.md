@@ -1,4 +1,13 @@
-# comms-kit
+# comms-kit (Archived — Consolidated into Comms Hub)
+
+> [!IMPORTANT]
+> **This repository is archived and superseded by [Comms Hub](https://github.com/brycealindberg/comms-hub).**
+>
+> All active development — including the unified SQLite/FTS5 service, CLI (`comms-hub`), MCP server, web UI, fail-closed outbound policy engine, multi-channel adapters (WhatsApp, Slack, Gmail, iMessage, Instagram, Upwork, Calls, Instantly, Telegram, Google Chat, Chatwoot), and `msgschema/1` archive importer (`importKitArchive`) — now lives in **`brycealindberg/comms-hub`**.
+>
+> See the **[Migration Guide](https://github.com/brycealindberg/comms-hub/blob/main/docs/migrating-from-comms-kit.md)** to move your `comms-kit` workflows and JSONL history to Comms Hub. Never run both `comms-kit` and `comms-hub` as active writers on the same account.
+
+---
 
 Command-line tools for your own messages on Gmail, WhatsApp, Slack, iMessage, Instagram, Instantly, Telegram, Google Chat and Chatwoot, plus phone-call transcripts and one searchable archive of everything you sent, read and said on a call. They are built for AI coding agents and for people at a terminal.
 
